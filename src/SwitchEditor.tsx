@@ -46,24 +46,30 @@ export function SwitchTimes({ value, set, closed }: { value: string; set: (v: st
   );
 }
 
-/** When the switch is closed: high, open: low, over the times and a quarter beyond the last. */
+/** When the switch is closed: high, open: low, over the times and a quarter beyond the last; each
+ *  switching time at its edge, the end of the time axis bottom right (as the source preview). */
 function Preview({ times, closed }: { times: string[]; closed: boolean }) {
   const ts = useMemo(() => times.map((t) => spiceNum(t)), [times]);
-  const W = 260, H = 70, P = 6, PY = 14;
-  if (ts.some((t) => t === null)) return <div className="flex h-[70px] items-center justify-center rounded-control border border-border text-center text-2xs text-text-tertiary">Preview needs plain numbers<br />(parameters are evaluated in the simulation)</div>;
+  const W = 260, H = 84, L = 44, P = 6, PY = 16; // L: room for the state labels on the left
+  if (ts.some((t) => t === null)) return <div className="flex h-[84px] items-center justify-center rounded-control border border-border text-center text-2xs text-text-tertiary">Preview needs plain numbers<br />(parameters are evaluated in the simulation)</div>;
   const end = Math.max(...(ts as number[]), 0) * 1.25 || 1e-3;
-  const sx = (t: number) => P + ((W - 2 * P) * t) / end, sy = (on: boolean) => (on ? PY : H - PY);
+  const sx = (t: number) => L + ((W - L - P) * t) / end, sy = (on: boolean) => (on ? PY : H - PY);
   let on = closed;
   const pts: [number, boolean][] = [[0, on]];
   for (const t of ts as number[]) (pts.push([t, on]), (on = !on), pts.push([t, on]));
   pts.push([end, on]);
+  // (an edge's time beside it, halfway up; not those at 0, nor more than fit)
+  const edges = (ts as number[]).filter((t) => t > 0).slice(0, 6);
   return (
     <div className="relative rounded-control border border-border bg-surface-schematic-canvas">
       <svg width={W} height={H} className="block">
+        {edges.map((t) => <line key={t} x1={sx(t)} x2={sx(t)} y1={PY} y2={H - PY} stroke="var(--border)" strokeDasharray="2 3" />)}
         <polyline fill="none" stroke="var(--series-1)" strokeWidth={1.6} points={pts.map(([t, v]) => `${sx(t)},${sy(v)}`).join(" ")} />
       </svg>
-      <span className="absolute right-1 top-0 font-mono text-2xs text-text-tertiary">closed</span>
-      <span className="absolute bottom-0 right-1 font-mono text-2xs text-text-tertiary">open · {si(end, "s", 3)}</span>
+      <span className="absolute left-1 font-mono text-2xs text-text-tertiary" style={{ top: PY - 8 }}>closed</span>
+      <span className="absolute left-1 font-mono text-2xs text-text-tertiary" style={{ top: H - PY - 8 }}>open</span>
+      {edges.map((t) => <span key={t} className="absolute font-mono text-2xs text-text-secondary" style={{ left: sx(t) + 3, top: H / 2 - 8 }}>{si(t, "s", 3)}</span>)}
+      <span className="absolute bottom-0 right-1 font-mono text-2xs text-text-tertiary">{si(end, "s", 3)}</span>
     </div>
   );
 }
