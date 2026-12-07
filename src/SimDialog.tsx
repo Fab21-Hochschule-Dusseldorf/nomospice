@@ -8,6 +8,9 @@ import { Button } from "./ui/button";
 
 const SWEEPS: [string, string][] = [["dec", "Decade (log)"], ["oct", "Octave (log)"], ["lin", "Linear"]];
 const PER: Record<string, string> = { dec: "Points per decade", oct: "Points per octave", lin: "Points (total)" };
+/** A new analysis' fields: a transient starts without an operating point (uic, from 0 or the .ic
+ *  values, as a switched-on circuit does); untick it for the steady state as the start. */
+const NEW: Partial<Record<Analysis, Fields>> = { tran: { uic: "1" } };
 
 /** Edits the analysis line of directive `index` (Dialogs picks it), else places a new one (of
  *  kind `kind0`: "+" on the result tabs). */
@@ -19,8 +22,8 @@ export function SimDialog({ index, kind0, of }: { index?: number; kind0?: Analys
   // lines that read as an analysis (not a note starting with .op)
   const li = analysisLineIndex(lines, of, idx >= 0 && items[idx].t === "text" && !!items[idx].directive);
   const [init] = useState(() => {
-    if (kind0) return { kind: kind0, f: {} as Fields };
-    const a = parseAnalysis(li >= 0 ? lines[li] : ".tran 1m");
+    if (kind0) return { kind: kind0, f: { ...NEW[kind0] } as Fields };
+    const a = parseAnalysis(li >= 0 ? lines[li] : ".tran 1m uic");
     // a sweep the form does not know (`.ac list 1k 2k`): its values mean something else, start empty
     return knownSweep(a.f) ? a : { kind: a.kind, f: {} };
   });
@@ -28,7 +31,7 @@ export function SimDialog({ index, kind0, of }: { index?: number; kind0?: Analys
   const [err, setErr] = useState("");
   const present = analysesOf(items); // (cached per items array: once, not per tab below)
   const [forms, setForms] = useState<Partial<Record<Analysis, Fields>>>({ [init.kind]: init.f });
-  const f = forms[kind] ?? {};
+  const f = forms[kind] ?? NEW[kind] ?? {};
   const v = (k: string) => f[k] ?? "";
   const set = (k: string) => (val: string) => setForms({ ...forms, [kind]: { ...f, [k]: val } });
   const line = formatAnalysis(kind, f);
@@ -105,7 +108,7 @@ export function SimDialog({ index, kind0, of }: { index?: number; kind0?: Analys
           <NumField label="Time step" value={v("step")} set={set("step")} unit="s" hint="optional, default stop/1000" />
           <NumField label="Start saving at" value={v("start")} set={set("start")} unit="s" placeholder="0" />
           <NumField label="Max time step" value={v("max")} set={set("max")} unit="s" hint="optional: limits the solver's step" />
-          <Field label="">
+          <Field label="" hint={v("uic") ? "starts from 0 V and 0 A (or the .ic values), as a circuit switched on" : "starts from the DC operating point: the steady state before t = 0"}>
             <span className="flex items-center gap-2">
               <input type="checkbox" checked={!!v("uic")} onChange={(e) => set("uic")(e.target.checked ? "1" : "")} />
               Skip the operating point, start from .ic values (uic)

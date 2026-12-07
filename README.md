@@ -33,7 +33,9 @@ files — with a modern UI, ngspice as the engine, a Rust core and a React front
   draws anew wherever it is used).
 - **More parts**: behavioral sources `bv`/`bi` (`V=V(a)*V(b)`, `white(1e6*time)` noise), transmission lines
   `tline`/`ltline`, `opamp2` with supply pins (clips at the rails, slew rate), logic gates and a D flip-flop
-  (DIN EN 60617); `.tran … startup` ramps the supplies up from 0.
+  (DIN EN 60617); `.tran … startup` ramps the supplies up from 0. Switches are as good as ideal
+  (Ron 1 µΩ, a part's own Ron/Roff in its form); time-controlled switches (`tclose`, `topen`) switch
+  at the times in their Value, no control source needed.
 - **Laplace sources**: an E or G source with `Laplace=1/(1+s*tau)` (any ratio of polynomials in s,
   `.param`s inside) works in `.op`, `.ac` and `.tran`.
 - **Measurements**: `.meas` results are listed with the plot.
