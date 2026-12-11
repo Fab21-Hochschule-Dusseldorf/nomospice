@@ -1361,8 +1361,13 @@
 </tr>
 <tr>
 <td><code>sw</code>, <code>csw</code></td>
-<td>voltage- and current-controlled switches</td>
+<td>voltage- and current-controlled switches (built-in models <code>SW</code>, <code>CSW</code>: <code>Ron=1u</code>, <code>Roff=1Meg</code>, used where the circuit has no <code>.model</code> of that name, and the log says so; a part's own <code>Ron</code>/<code>Roff</code>, threshold <code>Vt</code>/<code>It</code> and hysteresis <code>Vh</code>/<code>Ih</code> in its form)</td>
 <td>S, W</td>
+</tr>
+<tr>
+<td><code>tclose</code>, <code>topen</code></td>
+<td>time-controlled switches: open (<code>tclose</code>) or closed (<code>topen</code>) at the start, switching at each time in Value (<code>1m 5m</code>: at 1 ms and again at 5 ms); <code>Ron=1u</code>, <code>Roff=1Meg</code> unless given</td>
+<td>S</td>
 </tr>
 <tr>
 <td><code>opamp</code></td>
@@ -1378,7 +1383,7 @@
 </table>
 <p>The ground is a net label named <code>0</code>.</p>
 <h2 id="default-models">Default models<a class="headerlink" href="#default-models" title="Permanent link">&para;</a></h2>
-<p>Without a model library, these models are known: the diode 1N4148, the transistors 2N3904 and 2N3906, and switch models. More come from <a href="../how-to/model-libraries.html">model libraries</a>.</p>
+<p>Without a model library, these models are known: the diode 1N4148, the transistors 2N3904 and 2N3906, and switch models (<code>SW</code>: closed above 0.5 V, <code>CSW</code>: above 1 mA; both <code>Ron=1u Roff=1Meg</code>, as good as ideal: SPICE's own default is 1 Ω, and 0 cannot be simulated). More come from <a href="../how-to/model-libraries.html">model libraries</a>.</p>
 <h2 id="symbols-from-elsewhere">Symbols from elsewhere<a class="headerlink" href="#symbols-from-elsewhere" title="Permanent link">&para;</a></h2>
 <p>A schematic's symbols are looked up in this order: the built-in symbols, the schematic's own folder, an installed LTspice's symbols, and the model library folders. A subcircuit without a symbol gets a generated box with its pins. A symbol of type <em>block</em> beside a schematic of the same name stands for that schematic: see <a href="../explanation/hierarchy.html">Hierarchy</a>.</p>
 
