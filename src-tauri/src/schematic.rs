@@ -3373,7 +3373,15 @@ fn build_netlist(items: &[Item], lib: &mut Library, sense: bool, h: &mut Hier) -
                 // (`lib_name`: a library file's definition's name; None: one of nomospice's built-in
                 // models, which the index lists too)
                 let out: Vec<String> = defs.into_iter().map(|(d, lib_name)| {
-                    let Some(name) = lib_name else { return d };
+                    let Some(name) = lib_name else {
+                        // (a switch's built-in model: its parameters said, as no .model of the
+                        // circuit's gives them, #1)
+                        if matches!(m.as_str(), "sw" | "csw") {
+                            let n = m.to_uppercase();
+                            nl.warnings.push(format!("`{n}`: no .model of that name in the circuit, so nomospice's own: `{d}` (a .model {n} … of the circuit's takes its place)"));
+                        }
+                        return d;
+                    };
                     let shown = if h.shared { format!("* {name}: from a model library, its text left out") } else { d };
                     h.library.push(name);
                     shown
@@ -3823,6 +3831,24 @@ mod tests {
         // times it cannot read: said, it stays as it starts
         let bad = netlist(&parse_asc(&src.replace("SYMATTR Value 1m 3m", "SYMATTR Value 3m 1m")), &mut Library::builtin());
         assert!(bad.warnings.iter().any(|m| m.contains("must increase")) && bad.text.contains("PWL(0 0)"), "{:?}", bad.warnings);
+    }
+
+    #[test]
+    fn the_built_in_switch_model_is_said() {
+        // a voltage-controlled switch without a .model: the built-in SW, said in the warnings with
+        // its parameters (#1: R1 2 Ω, 10 V: 5 A, not 3.33 A with SPICE's Ron of 1 Ω)
+        let _s = SIM.lock();
+        let src = "Version 4\nSHEET 1 880 680\nFLAG 0 16 a\nFLAG 0 96 0\nFLAG -48 80 in\nFLAG -48 32 0\nFLAG 200 16 in\nFLAG 200 96 0\nFLAG 416 16 in\nFLAG 416 96 a\n\
+            SYMBOL sw 0 0 R0\nSYMATTR InstName S1\nSYMBOL voltage 200 0 R0\nSYMATTR InstName V1\nSYMATTR Value 10\n\
+            SYMBOL res 400 0 R0\nSYMATTR InstName R1\nSYMATTR Value 2\nTEXT 0 200 Left 2 !.op\n";
+        let nl = netlist_for_sim(&parse_asc(src), &mut Library::builtin());
+        assert!(nl.warnings.iter().any(|w| w.contains("`SW`") && w.contains("Ron=1u")), "{:?}", nl.warnings);
+        let run = crate::ngspice::run(&prepare(&nl.text, None, &mut vec![])).unwrap();
+        let i = run.op.iter().find(|o| o.0 == "v1#branch").map(|o| o.1.abs()).unwrap_or_else(|| panic!("{:?}", run.op));
+        assert!((i - 5.0).abs() < 1e-4, "{i}");
+        // (the circuit's own .model: nothing said)
+        let own = src.replace("!.op", "!.op\nTEXT 0 240 Left 2 !.model SW SW(Ron=1 Roff=1Meg Vt=0.5)");
+        assert!(netlist_for_sim(&parse_asc(&own), &mut Library::builtin()).warnings.is_empty());
     }
 
     #[test]

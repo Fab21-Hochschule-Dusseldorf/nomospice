@@ -17,7 +17,7 @@
 | `tline`, `ltline` | transmission lines: lossless (`Td=50n Z0=50`), lossy (a `LTRA` model; the built-in one is 10 m of 50 Ω coax) | T, O |
 | `opamp2` | an op-amp with supply pins: output within the supplies less `Vsat`, slew rate, `GBW`, `Aol` (at most `1Meg`: a larger one acts as `1Meg`, as SPICE's operating point of a loop with more gain is not to be trusted); as Value also an op-amp of the model libraries (`TL072` …) | X |
 | `and2`, `nand2`, `or2`, `nor2`, `xor2`, `not`, `dff` | logic gates and a D flip-flop (rising edge), drawn per DIN EN 60617, made of behavioral sources: levels `Vlow`/`Vhigh` (0/5 V), threshold halfway, `Td` the outputs' time constant | X |
-| `sw`, `csw` | voltage- and current-controlled switches (built-in models `SW`, `CSW`: `Ron=1u`, `Roff=1Meg`; a part's own `Ron`/`Roff`, threshold `Vt`/`It` and hysteresis `Vh`/`Ih` in its form) | S, W |
+| `sw`, `csw` | voltage- and current-controlled switches (built-in models `SW`, `CSW`: `Ron=1u`, `Roff=1Meg`, used where the circuit has no `.model` of that name, and the log says so; a part's own `Ron`/`Roff`, threshold `Vt`/`It` and hysteresis `Vh`/`Ih` in its form) | S, W |
 | `tclose`, `topen` | time-controlled switches: open (`tclose`) or closed (`topen`) at the start, switching at each time in Value (`1m 5m`: at 1 ms and again at 5 ms); `Ron=1u`, `Roff=1Meg` unless given | S |
 | `opamp` | an op-amp (a subcircuit): `Aol` (at most `1Meg`), `GBW` | X |
 | `jumper` | a connection between two nets | |
